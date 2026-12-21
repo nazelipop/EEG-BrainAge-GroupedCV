@@ -1,0 +1,24 @@
+family,model,folds,n_runs,MAE,RMSE,R2,PearsonR
+Mel,manual_cnn,original (recording folds),10,7.348 ± 0.194,8.911 ± 0.215,0.002 ± 0.051,0.369 ± 0.021
+Mel,manual_cnn,grouped (subject folds),10,7.385 ± 0.196,8.890 ± 0.251,0.001 ± 0.056,0.368 ± 0.013
+Mel,resnet18_finetuned,original (recording folds),10,7.366 ± 0.044,8.846 ± 0.059,0.017 ± 0.014,0.273 ± 0.009
+Mel,resnet18_finetuned,grouped (subject folds),10,7.266 ± 0.047,8.724 ± 0.062,0.042 ± 0.014,0.293 ± 0.010
+Mel,resnet18_frozen,original (recording folds),10,7.658 ± 0.015,9.112 ± 0.018,-0.047 ± 0.004,0.166 ± 0.004
+Mel,resnet18_frozen,grouped (subject folds),10,7.713 ± 0.022,9.125 ± 0.022,-0.047 ± 0.005,0.166 ± 0.007
+STFT,manual_cnn,original (recording folds),10,7.805 ± 0.176,9.442 ± 0.156,-0.120 ± 0.037,0.238 ± 0.024
+STFT,manual_cnn,grouped (subject folds),10,8.023 ± 0.100,9.718 ± 0.112,-0.190 ± 0.025,0.209 ± 0.022
+STFT,resnet18_finetuned,original (recording folds),10,7.529 ± 0.057,9.002 ± 0.072,-0.018 ± 0.017,0.269 ± 0.016
+STFT,resnet18_finetuned,grouped (subject folds),10,7.645 ± 0.068,9.118 ± 0.081,-0.045 ± 0.018,0.236 ± 0.014
+STFT,resnet18_frozen,original (recording folds),10,7.736 ± 0.012,9.050 ± 0.023,-0.028 ± 0.005,0.135 ± 0.004
+STFT,resnet18_frozen,grouped (subject folds),10,7.787 ± 0.021,9.101 ± 0.027,-0.040 ± 0.006,0.123 ± 0.005
+Sequence,lstm,original (recording folds),10,8.365 ± 0.174,10.418 ± 0.168,-0.382 ± 0.041,0.178 ± 0.031
+Sequence,lstm,grouped (subject folds),10,8.590 ± 0.194,10.664 ± 0.205,-0.434 ± 0.055,0.139 ± 0.035
+Sequence,gru,original (recording folds),10,8.436 ± 0.225,10.479 ± 0.260,-0.398 ± 0.070,0.185 ± 0.032
+Sequence,gru,grouped (subject folds),10,8.412 ± 0.179,10.436 ± 0.225,-0.378 ± 0.061,0.193 ± 0.030
+Sequence,mlp,original (recording folds),10,8.979 ± 0.057,16.786 ± 0.503,-4.661 ± 0.539,0.105 ± 0.005
+Sequence,mlp,grouped (subject folds),10,9.221 ± 0.052,17.571 ± 0.553,-5.277 ± 0.613,0.087 ± 0.003
+Sequence,cnn1d,original (recording folds),10,8.357 ± 0.082,14.059 ± 0.591,-2.432 ± 0.459,0.169 ± 0.007
+Sequence,cnn1d,grouped (subject folds),10,8.826 ± 0.133,15.127 ± 1.051,-3.089 ± 0.871,0.096 ± 0.007
+Sequence,transformer,original (recording folds),1,8.479 ± nan,10.700 ± nan,-0.474 ± nan,0.210 ± nan
+Sequence,transformer,grouped (subject folds),10,8.733 ± 0.178,10.733 ± 0.197,-0.455 ± 0.054,0.170 ± 0.024
+# Trivial predictor (training-fold mean age, subject-grouped folds): MAE = 7.808
