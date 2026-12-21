@@ -77,3 +77,4 @@ preprocessing/nlp/representation
 # ==================================================
 !*.csvruns_grouped/**/train.log
 runs_grouped/**/pilot/
+preprocessing/**/step1.log
