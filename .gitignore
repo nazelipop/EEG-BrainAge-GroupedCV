@@ -75,4 +75,5 @@ preprocessing/nlp/representation
 # ==================================================
 # Do NOT ignore CSV results
 # ==================================================
-!*.csv
+!*.csvruns_grouped/**/train.log
+runs_grouped/**/pilot/
