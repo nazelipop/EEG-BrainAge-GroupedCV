@@ -44,8 +44,11 @@ tests, leakage effect and all out-of-fold predictions in long format).
 ## Data
 
 The EEG data are **not** included. They come from the Kaggle dataset *EEG for Age Prediction*,
-a derivative of the TUH Abnormal EEG Corpus; access is governed by the terms of use of that
-dataset and of the TUH EEG Corpus. Expected layout:
+a derivative of the TUH Abnormal EEG Corpus
+(https://www.kaggle.com/datasets/ayurgo/data-eeg-age-v1, declared on Kaggle as CC0: Public Domain).
+The underlying recordings are also subject to the terms of use of the TUH EEG Corpus
+(https://isip.piconepress.com/projects/nedc/html/tuh_eeg). The Mel spectrogram images in
+`preprocessing/images/mel/representation/images` are inherited from the original repository. Expected layout:
 `<data>/data_eeg_age_v1/data2kaggle/{train,eval}/*.csv` (set the path in `tools/step1_to_run.py`).
 
 ## How to run
