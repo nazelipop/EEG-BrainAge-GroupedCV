@@ -1,0 +1,4 @@
+MinSamples=281000
+MaxSamples=369750
+Patients=625
+CV=0.068761

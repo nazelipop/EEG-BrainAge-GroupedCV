@@ -1,0 +1,2 @@
+MinSamples,MaxSamples,Patients,MeanSamples,MedianSamples,StdSamples,CV
+285696,346000,500,313371.94,308125.0,15393.741483542077,0.0491229096119521
