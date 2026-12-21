@@ -1,240 +1,76 @@
-<h1 align="center">EEG Brain Age Prediction with Machine Learning</h1>
+# EEG brain-age prediction with subject-grouped cross-validation
 
-<p align="center">
-  <b>Biomedical AI · Machine Learning · Deep Learning · Neuroinformatics</b>
-</p>
+This repository is a derived copy of
+[alessamelo/EEG-BrainAge-MLP-RF-Prediction](https://github.com/alessamelo/EEG-BrainAge-MLP-RF-Prediction)
+(commit `7580f23`). It corrects the cross-validation of the image and sequence models
+and contains everything needed to reproduce the results of the manuscript
+*"Predicting chronological age from clinical resting-state EEG in adults aged 20–50 years:
+a leakage-free, baseline-referenced comparison of fifteen pipelines"*.
+The original README is kept as [`README_original.md`](README_original.md).
 
-<p align="center">
-  <img src="https://img.shields.io/badge/Field-Biomedical-blue">
-  <img src="https://img.shields.io/badge/Field-Computer%20Science-green">
-  <img src="https://img.shields.io/badge/AI-Machine%20Learning-orange">
-  <img src="https://img.shields.io/badge/AI-Deep%20Learning-red">
-</p>
+## What was wrong and what changed
 
-<hr>
+The `Step_2_Cross_Validation` notebooks of the image (Mel, STFT) and sequence branches
+extracted the subject identifier into a column `subject` but passed the recording
+identifier (`subject_id`) to `GroupKFold`. The recordings of the 35 subjects with more
+than one recording (75 of 625 recordings) were therefore split across folds
+(subject-level leakage). The tabular branch was grouped correctly.
 
-<h2>Project Overview</h2>
+Changes, all in this repository:
 
-<p>
-This project focuses on predicting <b>biological brain age</b> using EEG signals through
-<b>machine learning and deep learning approaches</b>. Different EEG preprocessing and
-data representation pipelines are investigated and compared.
-</p>
+1. **Folds.** `tools/apply_subject_grouped_folds.py` copies the subject-grouped fold of the
+   tabular branch onto `preprocessing/{images/mel,images/stft,nlp}/final_filtered_by_age_metadata.csv`
+   (the old value is kept in `fold_recording_level_old`). All 15 configurations now share
+   one subject-grouped partition. The Step 2 notebooks were corrected to group by `subject`.
+2. **Inputs.** STFT images and sequence files (not stored in git) were regenerated from the
+   Kaggle dataset with the original Step 1 notebooks (`preprocessing/*/step1_run.py`, paths only).
+   Regenerated Mel images are pixel-identical to the stored ones; the segment counts of all
+   625 sequences match the stored metadata.
+3. **Training.** Each model notebook was converted to a script (`tools/nb_to_run.py`) with
+   unchanged architectures, settings, epochs and seeds (0–9). Only paths changed; TensorFlow
+   imports used only to set a seed were removed, and one single cross-validation call before
+   the 10-run loop was skipped. Scripts and results are in `runs_grouped/`.
+4. **Analysis.** `tools/manuscript_analysis.py`, `tools/make_manuscript_tables.py` and
+   `tools/make_manuscript_figures.py` compute every number, table and figure of the manuscript.
 
-<p>
-The goal is to develop a robust and reproducible pipeline for EEG-based biomarkers that may
-contribute to the development of <b>future medical diagnostic systems</b>.
-</p>
+The original record-grouped results in `models/` are left untouched and are used only to
+measure the effect of the leakage.
 
-<hr>
+## Results
 
-<h2>Dataset</h2>
+`runs_grouped/before_after_grouped_cv.csv` and `runs_grouped/analysis/` (metrics, subject-level
+tests, leakage effect and all out-of-fold predictions in long format).
 
-<p>
-The dataset is derived from the <b>Temple University EEG Corpus</b>, specifically:
-</p>
+## Data
 
-<ul>
-  <li><b>TUH Abnormal EEG Corpus</b></li>
-</ul>
+The EEG data are **not** included. They come from the Kaggle dataset *EEG for Age Prediction*,
+a derivative of the TUH Abnormal EEG Corpus; access is governed by the terms of use of that
+dataset and of the TUH EEG Corpus. Expected layout:
+`<data>/data_eeg_age_v1/data2kaggle/{train,eval}/*.csv` (set the path in `tools/step1_to_run.py`).
 
-<h3>Dataset Details</h3>
+## How to run
 
-<ul>
-  <li>Total patients: <b>1297</b></li>
-  <li>Train set: <b>1171 files</b></li>
-  <li>Evaluation set: <b>126 files</b></li>
-  <li>Patients after filtering (20–50 years): <b>625</b></li>
-</ul>
+```bash
+pip install -r requirements.txt            # PyTorch with CUDA: see the comment in the file
+python tools/apply_subject_grouped_folds.py   # already applied in this repository
+# regenerate inputs (CPU; about 20 min for STFT, about 3 h for sequences)
+python tools/step1_to_run.py preprocessing/images/stft/Step_1_STFT.ipynb preprocessing/images/stft/step1_run.py
+python tools/step1_to_run.py preprocessing/nlp/Step_1_NLP.ipynb preprocessing/nlp/step1_run.py
+(cd preprocessing/images/stft && python step1_run.py)
+(cd preprocessing/nlp && python step1_run.py)
+# train (GPU; about 26 h in total on an RTX 5060 Laptop); one folder per configuration
+(cd runs_grouped/mel/manual_cnn && python run.py)     # ... and so on for each folder
+# analysis, tables and figures
+python tools/compare_before_after.py
+python tools/manuscript_analysis.py
+python tools/make_manuscript_tables.py <tables folder>
+python tools/make_manuscript_figures.py <figures folder>
+```
 
-<p>
-Each <code>.csv</code> file contains:
-</p>
+`runs_grouped/run_mel_all.cmd` and `runs_grouped/run_stft_nlp_after.ps1` are the Windows
+batch files used for the actual runs. Set `N_RUNS` and `EPOCHS` as environment variables for a
+short pilot.
 
-<ol>
-  <li>Row 1: Patient age (target variable)</li>
-  <li>Row 2: EEG channel names (10–20 system)</li>
-  <li>Row 3+: EEG signal data</li>
-</ol>
+## License
 
-<p>
-<b>Note:</b> In this project, we work exclusively with <b>785 patients</b>.
-</p>
-
-<hr>
-
-<h2>Proposed Methodology</h2>
-
-<h3>Research Objective</h3>
-
-<p>
-The objective of this study is to investigate the impact of different EEG data
-representations on brain age prediction performance. Starting from large-scale raw EEG
-recordings extracted from the Temple University Hospital EEG Corpus, three alternative
-data representation strategies will be evaluated and compared.
-</p>
-
-<p>
-The predicted brain age will be compared with chronological age to calculate the
-<b>Brain Age Gap (BAG)</b>, allowing the identification of accelerated or resilient
-brain aging patterns.
-</p>
-
-<hr>
-
-<h2>Phase 1: Tabular Representation Learning</h2>
-
-<p>
-EEG recordings will be processed into structured numerical features that can be used as
-inputs for conventional machine learning and neural network regression models.
-</p>
-
-<h3>Models</h3>
-
-<p>The following regression models will be evaluated:</p>
-
-<ul>
-  <li>Linear Regression</li>
-  <li>Random Forest Regressor</li>
-  <li>XGBoost Regressor</li>
-  <li>Multilayer Perceptron (MLP)</li>
-</ul>
-
-<h3>Evaluation</h3>
-
-<p>
-Models will be evaluated using:
-</p>
-
-<ul>
-  <li>Mean Absolute Error (MAE)</li>
-  <li>Root Mean Squared Error (RMSE)</li>
-  <li>R² Score</li>
-  <li>Pearson Correlation Coefficient</li>
-  <li>Brain Age Gap (BAG)</li>
-</ul>
-
-<hr>
-
-<h2>Phase 2: Image-Based Representation Learning</h2>
-
-<h3>Data Transformation</h3>
-
-<p>
-Raw EEG recordings will be transformed into image representations using time-frequency
-analysis techniques, including:
-</p>
-
-<ul>
-  <li>Short-Time Fourier Transform (STFT)</li>
-  <li>Mel-Spectrograms</li>
-  <li>Wavelet Transform (pending)</li>
-</ul>
-
-<p>
-These representations will preserve temporal and frequency information while enabling
-the application of computer vision approaches to EEG analysis.
-</p>
-
-<h3>Models</h3>
-
-<p>
-The following convolutional architectures will be evaluated:
-</p>
-
-<ul>
-  <li>Custom CNN</li>
-  <li>ResNet18</li>
-</ul>
-
-<h3>Evaluation</h3>
-
-<p>
-The same evaluation metrics will be used to allow direct comparison with the tabular
-representation:
-</p>
-
-<ul>
-  <li>Mean Absolute Error (MAE)</li>
-  <li>Root Mean Squared Error (RMSE)</li>
-  <li>R² Score</li>
-  <li>Pearson Correlation Coefficient</li>
-  <li>Brain Age Gap (BAG)</li>
-</ul>
-
-<hr>
-
-<h2>Phase 3: NLP-Inspired Representation Learning</h2>
-
-<h3>Data Transformation</h3>
-
-<p>
-EEG-derived numerical features will be converted into a sequential token-based
-representation inspired by Natural Language Processing methodologies.
-</p>
-
-<p>
-The objective is not to generate natural language, but to create an alternative symbolic
-representation capable of preserving feature relationships and patterns.
-</p>
-
-<p>
-This representation will allow EEG information to be interpreted as an ordered sequence
-of tokens.
-</p>
-
-<h3>Models</h3>
-
-<p>
-Potential models include:
-</p>
-
-<ul>
-  <li>Multilayer Perceptron (MLP)</li>
-  <li>Transformer-based architectures</li>
-  <li>Sequence learning models</li>
-</ul>
-
-<p>
-The final architecture will be selected based on exploratory experiments and comparative
-performance.
-</p>
-
-<h3>Evaluation</h3>
-
-<p>
-Performance will be measured using:
-</p>
-
-<ul>
-  <li>Mean Absolute Error (MAE)</li>
-  <li>Root Mean Squared Error (RMSE)</li>
-  <li>R² Score</li>
-  <li>Pearson Correlation Coefficient</li>
-  <li>Brain Age Gap (BAG)</li>
-</ul>
-
-<hr>
-
-<h2>Comparative Analysis</h2>
-
-<p>
-A final comparative study will evaluate three EEG representation strategies:
-</p>
-
-<ol>
-  <li>Tabular representations</li>
-  <li>Image representations</li>
-  <li>NLP-inspired representations</li>
-</ol>
-
-<p>
-The goal is to determine which representation strategy provides the best balance between
-predictive performance, computational efficiency, interpretability, and scalability for
-large EEG datasets.
-</p>
-
-<p>
-Additionally, feature importance and explainability analyses will be conducted whenever
-applicable to identify the EEG characteristics most strongly associated with brain aging.
-</p>
+LICENSE_TO_BE_CHOSEN_BY_THE_AUTHORS
