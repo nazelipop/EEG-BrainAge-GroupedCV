@@ -1,11 +1,11 @@
 # EEG brain-age prediction with subject-grouped cross-validation
 
-This repository is a derived copy of
-[alessamelo/EEG-BrainAge-MLP-RF-Prediction](https://github.com/alessamelo/EEG-BrainAge-MLP-RF-Prediction)
-(commit `7580f23`). It corrects the cross-validation of the image and sequence models
-and contains everything needed to reproduce the results of the manuscript
+This repository contains the code, fold assignment, predictions and analyses of the manuscript
 *"Predicting chronological age from clinical resting-state EEG in adults aged 20–50 years:
 a leakage-free, baseline-referenced comparison of fifteen pipelines"*.
+It builds on the authors' earlier project
+[alessamelo/EEG-BrainAge-MLP-RF-Prediction](https://github.com/alessamelo/EEG-BrainAge-MLP-RF-Prediction)
+(commit `7580f23`) and corrects the cross-validation of the image and sequence models.
 The original README is kept as [`README_original.md`](README_original.md).
 
 ## What was wrong and what changed
